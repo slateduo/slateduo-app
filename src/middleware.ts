@@ -82,6 +82,7 @@ export async function middleware(request: NextRequest) {
       hostname === `www.${rootDomain}` ||
       hostname === 'localhost' ||
       hostname === '127.0.0.1' ||
+      hostname.endsWith('.vercel.app') ||
       Boolean(currentSubdomain)
 
     if (!isRootAppDomain && !shopSlugToRewrite) {

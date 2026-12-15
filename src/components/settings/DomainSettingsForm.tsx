@@ -6,15 +6,27 @@ import {
   Sparkles, RefreshCw, Trash2, ArrowRight, ShieldCheck, HelpCircle 
 } from 'lucide-react'
 
+interface DnsTxtRecord {
+  type: string
+  domain: string
+  value: string
+  reason: string
+}
+
 interface DomainInfo {
   hasDomain: boolean
   domain?: string
   status?: 'pending' | 'active' | 'error'
   shopSlug?: string
   verifiedAt?: string
+  misconfigured?: boolean
+  domainVerified?: boolean
+  warning?: string
   dnsInstructions?: {
-    aRecord: { type: string; name: string; value: string }
+    isApex?: boolean
+    aRecord: { type: string; name: string; value: string } | null
     cnameRecord: { type: string; name: string; value: string }
+    txtRecords?: DnsTxtRecord[]
   }
 }
 
@@ -32,6 +44,7 @@ export function DomainSettingsForm({ shopSlug, isProUser = true }: Props) {
   const [copiedSlug, setCopiedSlug] = useState(false)
   const [copiedA, setCopiedA] = useState(false)
   const [copiedCNAME, setCopiedCNAME] = useState(false)
+  const [copiedTXT, setCopiedTXT] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
@@ -114,9 +127,13 @@ export function DomainSettingsForm({ shopSlug, isProUser = true }: Props) {
       const data = await res.json()
 
       if (data.status === 'active') {
-        setSuccessMsg('🎉 Success! Your custom domain is fully active and secured with SSL!')
+        setSuccessMsg('Success! Your custom domain is fully active and secured with SSL.')
+      } else if (data.warning) {
+        setErrorMsg(data.warning)
+      } else if (data.dnsInstructions?.txtRecords?.length) {
+        setErrorMsg('Ownership verification required: please add the TXT record shown below in your domain DNS, then check again.')
       } else {
-        setErrorMsg('DNS records not detected yet. DNS changes can take up to 5-15 minutes to propagate. Please check again shortly.')
+        setErrorMsg('DNS records not detected yet. DNS changes can take 5–15 minutes to propagate. Please check again shortly.')
       }
       setDomainInfo(data)
     } catch (e: any) {
@@ -209,7 +226,7 @@ export function DomainSettingsForm({ shopSlug, isProUser = true }: Props) {
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">White-Label Custom Domain</h3>
                 <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 tracking-wider shrink-0">
-                  ₹999 Pro Plan
+                  Growth Pro Plan
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -288,57 +305,107 @@ export function DomainSettingsForm({ shopSlug, isProUser = true }: Props) {
 
             {/* DNS Setup Guide Box */}
             <div className="p-5 rounded-xl bg-slate-900 dark:bg-slate-950 text-white space-y-4 shadow-lg border border-slate-800">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-bold tracking-wider uppercase text-slate-300">Required DNS Records (GoDaddy / Namecheap)</span>
+                  <span className="text-xs font-bold tracking-wider uppercase text-slate-300">Required DNS Records (GoDaddy / Namecheap / Cloudflare)</span>
                 </div>
-                <span className="text-[11px] text-slate-400">Add these 2 records in your domain registrar</span>
+                <span className="text-[11px] text-slate-400">
+                  {domainInfo.dnsInstructions?.aRecord
+                    ? 'Add these 2 records in your domain registrar'
+                    : 'Add this CNAME record in your domain registrar'}
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                
-                {/* Record A */}
-                <div className="bg-slate-800/80 dark:bg-slate-900 rounded-lg p-3 border border-slate-700/60 space-y-1.5">
-                  <div className="flex items-center justify-between text-slate-400 font-mono text-[11px]">
-                    <span>RECORD 1 (Root Domain)</span>
-                    <span className="text-emerald-400 font-semibold">TYPE: A</span>
-                  </div>
-                  <div className="flex items-center justify-between font-mono bg-slate-950 p-2 rounded text-slate-200">
-                    <div>
-                      <div>Host: <span className="text-amber-300">@</span></div>
-                      <div>Value: <span className="text-emerald-300">76.76.21.21</span></div>
+              <div className={`grid grid-cols-1 ${domainInfo.dnsInstructions?.aRecord ? 'md:grid-cols-2' : ''} gap-3 text-xs`}>
+
+                {/* Record A (only for apex/root domains) */}
+                {domainInfo.dnsInstructions?.aRecord && (
+                  <div className="bg-slate-800/80 dark:bg-slate-900 rounded-lg p-3 border border-slate-700/60 space-y-1.5">
+                    <div className="flex items-center justify-between text-slate-400 font-mono text-[11px]">
+                      <span>RECORD 1 (Root Domain)</span>
+                      <span className="text-emerald-400 font-semibold">TYPE: {domainInfo.dnsInstructions.aRecord.type}</span>
                     </div>
-                    <button 
-                      onClick={() => copyToClipboard('76.76.21.21', setCopiedA)} 
-                      className="p-1 text-slate-400 hover:text-white"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center justify-between font-mono bg-slate-950 p-2 rounded text-slate-200">
+                      <div>
+                        <div>Host: <span className="text-amber-300">{domainInfo.dnsInstructions.aRecord.name}</span></div>
+                        <div>Value: <span className="text-emerald-300">{domainInfo.dnsInstructions.aRecord.value}</span></div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(domainInfo.dnsInstructions!.aRecord!.value, setCopiedA)}
+                        className="px-2 py-1 rounded text-[11px] text-slate-300 hover:text-white flex items-center gap-1"
+                        title="Copy IP value"
+                      >
+                        {copiedA ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Record CNAME */}
                 <div className="bg-slate-800/80 dark:bg-slate-900 rounded-lg p-3 border border-slate-700/60 space-y-1.5">
                   <div className="flex items-center justify-between text-slate-400 font-mono text-[11px]">
-                    <span>RECORD 2 (WWW Prefix)</span>
-                    <span className="text-emerald-400 font-semibold">TYPE: CNAME</span>
+                    <span>{domainInfo.dnsInstructions?.aRecord ? 'RECORD 2 (WWW Prefix)' : 'SUBDOMAIN RECORD'}</span>
+                    <span className="text-emerald-400 font-semibold">TYPE: {domainInfo.dnsInstructions?.cnameRecord?.type || 'CNAME'}</span>
                   </div>
                   <div className="flex items-center justify-between font-mono bg-slate-950 p-2 rounded text-slate-200">
                     <div>
-                      <div>Host: <span className="text-amber-300">www</span></div>
-                      <div>Value: <span className="text-emerald-300">cname.vercel-dns.com</span></div>
+                      <div>Host: <span className="text-amber-300">{domainInfo.dnsInstructions?.cnameRecord?.name || 'www'}</span></div>
+                      <div>Value: <span className="text-emerald-300">{domainInfo.dnsInstructions?.cnameRecord?.value || 'cname.vercel-dns.com'}</span></div>
                     </div>
-                    <button 
-                      onClick={() => copyToClipboard('cname.vercel-dns.com', setCopiedCNAME)} 
-                      className="p-1 text-slate-400 hover:text-white"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyToClipboard(
+                          domainInfo.dnsInstructions?.cnameRecord?.value || 'cname.vercel-dns.com',
+                          setCopiedCNAME
+                        )
+                      }
+                      className="px-2 py-1 rounded text-[11px] text-slate-300 hover:text-white flex items-center gap-1"
+                      title="Copy CNAME value"
                     >
-                      <Copy className="w-3.5 h-3.5" />
+                      {copiedCNAME ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
 
               </div>
+
+              {/* Optional TXT Ownership Verification Records from Vercel */}
+              {domainInfo.dnsInstructions?.txtRecords && domainInfo.dnsInstructions.txtRecords.length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-slate-800">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                    Additional Ownership Verification (TXT Record)
+                  </div>
+                  {domainInfo.dnsInstructions.txtRecords.map((rec, idx) => (
+                    <div key={`${rec.domain}-${idx}`} className="bg-slate-800/80 dark:bg-slate-900 rounded-lg p-3 border border-amber-500/30 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between text-slate-400 font-mono text-[11px]">
+                        <span>OWNERSHIP CHECK</span>
+                        <span className="text-amber-300 font-semibold">TYPE: {rec.type}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 font-mono bg-slate-950 p-2 rounded text-slate-200">
+                        <div className="min-w-0 break-all">
+                          <div>Host: <span className="text-amber-300">{rec.domain}</span></div>
+                          <div>Value: <span className="text-emerald-300">{rec.value}</span></div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(rec.value)
+                            setCopiedTXT(rec.value)
+                            setTimeout(() => setCopiedTXT(null), 2000)
+                          }}
+                          className="px-2 py-1 rounded text-[11px] text-slate-300 hover:text-white shrink-0"
+                          title="Copy TXT value"
+                        >
+                          {copiedTXT === rec.value ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
           </div>
