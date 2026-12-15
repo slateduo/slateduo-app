@@ -1,0 +1,281 @@
+
+'use client'
+
+import { useState } from 'react'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Check, Loader2 } from 'lucide-react'
+import { createCheckoutSession } from '@/app/(dashboard)/settings/subscription/actions'
+import { activateWithWallet } from '@/app/(dashboard)/settings/subscription/walletActions'
+import { PaymentMethodDialog } from './PaymentMethodDialog'
+import { ComingSoonDialog } from './ComingSoonDialog'
+import { toast } from '@/lib/toast'
+import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
+
+type Plan = {
+  id: string
+  name: string
+  display_name: string
+  price: number
+  offer_price: number | null
+  order_limit: number | null
+  tag_line: string | null
+  features: any[]
+}
+
+type PricingCardsProps = {
+  plans: Plan[]
+  currentPlanName: string
+  walletBalance: number
+}
+
+export function PricingCards({ plans, currentPlanName, walletBalance }: PricingCardsProps) {
+  const router = useRouter()
+  const queryClient = useQueryClient()
+
+  const [isLoading, setIsLoading] = useState(false)
+  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null)
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false)
+  const [showComingSoonDialog, setShowComingSoonDialog] = useState(false)
+
+  const handleUpgradeClick = (plan: Plan) => {
+    setSelectedPlan(plan)
+    if (plan.name === 'business') {
+      setShowComingSoonDialog(true)
+    } else {
+      setShowPaymentDialog(true)
+    }
+  }
+
+  const handlePaymentMethodSelected = async (method: 'wallet' | 'razorpay' | 'wallet+razorpay') => {
+    if (!selectedPlan) return
+
+    setIsLoading(true)
+    setShowPaymentDialog(false)
+
+    try {
+      if (method === 'wallet') {
+        // Pay with wallet only
+        const result = await activateWithWallet(selectedPlan.id)
+
+        if (result.success) {
+          toast.success('Subscription activated', {
+            description: `You are now on the ${selectedPlan.display_name} plan.`,
+          })
+          queryClient.invalidateQueries({ queryKey: ['subscription'] })
+          router.refresh()
+        } else {
+          toast.error('Unable to activate subscription', {
+            description: result.message,
+          })
+        }
+      } else if (method === 'razorpay' || method === 'wallet+razorpay') {
+        // Create checkout session (handles both Razorpay only and Wallet+Razorpay)
+        const useWallet = method === 'wallet+razorpay'
+        const session = await createCheckoutSession(selectedPlan.id, useWallet)
+
+        if (!session.success) {
+          toast.error('Checkout failed', {
+            description: session.message,
+          })
+          setIsLoading(false)
+          return
+        }
+
+        // If wallet covers everything (shouldn't happen with this method, but just in case)
+        if (session.useWalletOnly) {
+          const result = await activateWithWallet(selectedPlan.id)
+
+          if (result.success) {
+            toast.success('Subscription activated', {
+              description: `You are now on the ${selectedPlan.display_name} plan.`,
+            })
+            queryClient.invalidateQueries({ queryKey: ['subscription'] })
+            router.refresh()
+          }
+          setIsLoading(false)
+          return
+        }
+
+        // Open Razorpay checkout
+        const options = {
+          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+          amount: session.amount,
+          currency: session.currency,
+          name: 'Slateduo',
+          description: `${session.planName} Subscription`,
+          order_id: session.orderId,
+          prefill: session.customerDetails,
+          theme: {
+            color: '#09090B',
+          },
+          handler: async function (response: any) {
+            const { verifyPaymentAndActivate } = await import(
+              '@/app/(dashboard)/settings/subscription/actions'
+            )
+
+            const result = await verifyPaymentAndActivate(
+              response.razorpay_order_id,
+              response.razorpay_payment_id,
+              response.razorpay_signature
+            )
+
+            if (result.success) {
+              toast.success('Payment successful', {
+                description: `You are now on the ${selectedPlan.display_name} plan.`,
+              })
+              queryClient.invalidateQueries({ queryKey: ['subscription'] })
+              router.refresh()
+            } else {
+              toast.error('Payment verification failed', {
+                description: result.message,
+              })
+            }
+            setIsLoading(false)
+          },
+          modal: {
+            ondismiss: function () {
+              toast.info('Payment cancelled')
+              setIsLoading(false)
+            },
+          },
+        }
+
+        const rzp = new (window as any).Razorpay(options)
+        rzp.open()
+      }
+    } catch (error: any) {
+      console.error('Payment error:', error)
+      toast.error('Something went wrong', {
+        description: error.message || 'Unable to process payment. Please try again.',
+      })
+      setIsLoading(false)
+    }
+  }
+
+  // Dynamic grid columns based on number of plans
+  const gridColsClass = plans.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'
+
+  return (
+    <>
+      <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridColsClass} gap-6 items-stretch`}>
+        {plans.map((plan) => {
+          const isCurrentPlan = plan.name === currentPlanName
+          const isPopular = plan.name === 'professional'
+
+          return (
+            <Card
+              key={plan.id}
+              className={`relative flex flex-col h-full ${isPopular ? 'border-primary shadow-lg' : ''
+                }`}
+            >
+              {isPopular && (
+                <div className="absolute -top-3 left-0 right-0 flex justify-center">
+                  <Badge className="px-3 py-1">Most Popular</Badge>
+                </div>
+              )}
+              {plan.name === 'business' && (
+                <div className="absolute -top-3 left-0 right-0 flex justify-center">
+                  <Badge className="px-3 py-1 bg-[#09090B] dark:bg-white text-white dark:text-[#09090B] border-none">Coming Soon</Badge>
+                </div>
+              )}
+
+              <CardHeader>
+                <CardTitle className="text-2xl">{plan.display_name}</CardTitle>
+                <CardDescription>
+                  {isCurrentPlan ? (
+                    <div className="mt-4">
+                      <span className="text-3xl text-foreground me-2">₹{plan.price}</span>
+                      <span className="text-xl text-foreground">/month</span>
+                    </div>
+                  ) : plan.name === 'free' ? (
+                    <div className="mt-4">
+                      <span className="text-3xl text-foreground me-2">₹{plan.price}</span>
+                      <span className="text-xl text-foreground">/month</span>
+                    </div>
+                  ) : (plan.offer_price != null ? (
+                    <div className="mt-4">
+                      <span className="text-3xl text-muted-foreground  line-through me-2">₹{plan.price}</span>
+                      <span className="text-3xl text-foreground ">₹{plan.offer_price}</span>
+                      <span className="text-xl text-foreground">/month</span>
+                    </div>
+                  ) : (<div className="mt-4">
+                    <span className="text-2xl text-foreground me-2">₹{plan.price}</span>
+                    <span className="text-xl text-foreground">/month</span>
+                  </div>)
+
+                  )}
+                  <div className="mt-2 mb-1 h-6">
+                    <span className="text-foreground font-semibold">{plan.tag_line}</span>
+                  </div>
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="flex-1 flex flex-col">
+                {isCurrentPlan ? (
+                  <Button className="w-full mb-4 " disabled>
+                    Current Plan
+                  </Button>
+                ) : plan.name === 'free' ? (
+                  <Button className="w-full mb-4 text-primary " variant="secondary" disabled>
+                    Current Plan
+                  </Button>
+                ) : (
+                  <Button
+                    className="w-full mb-4 "
+                    onClick={() => handleUpgradeClick(plan)}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      plan.name === 'business' ? 'Notify Me' : 'Subscribe Now'
+                    )}
+                  </Button>
+                )}
+
+                <ul className="space-y-3">
+                  {(plan.features as string[]).map((feature, index) => (
+                    <li key={index} className="flex items-start gap-2">
+                      <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                      <span className="text-sm">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+
+
+            </Card>
+          )
+        })}
+      </div>
+
+      {/* Coming Soon Dialog */}
+      {selectedPlan && (
+        <ComingSoonDialog
+          open={showComingSoonDialog}
+          onOpenChange={setShowComingSoonDialog}
+          planName={selectedPlan.display_name}
+        />
+      )}
+
+      {/* Payment Method Selection Dialog */}
+      {selectedPlan && (
+        <PaymentMethodDialog
+          open={showPaymentDialog}
+          onOpenChange={setShowPaymentDialog}
+          planName={selectedPlan.display_name}
+          planPrice={selectedPlan.offer_price == null ? selectedPlan.price : selectedPlan.offer_price}
+          walletBalance={walletBalance}
+          onConfirm={handlePaymentMethodSelected}
+          isLoading={isLoading}
+        />
+      )}
+    </>
+  )
+}

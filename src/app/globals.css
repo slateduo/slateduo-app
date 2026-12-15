@@ -1,0 +1,645 @@
+@import url('https://api.fontshare.com/v2/css?f[]=switzer@1,2,3,4,5,6,7,8,9&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700,800,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.font-general-sans {
+  font-family: 'General Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+/* Apple.com flagship display typography — crisp SF Pro Display / Inter geometric neo-grotesk */
+.font-apple-display {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', var(--font-inter), 'General Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-feature-settings: 'cv02' 1, 'cv03' 1, 'cv04' 1, 'cv11' 1;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@layer base {
+  :root {
+    --background: 240 12% 97.5%;
+    --foreground: 240 10% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 4%;
+    --primary: 240 10% 4%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 6% 95%;
+    --secondary-foreground: 240 10% 4%;
+    --muted: 240 6% 94.5%;
+    --muted-foreground: 240 4% 44%;
+    --accent: 240 6% 93.5%;
+    --accent-foreground: 240 10% 4%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 89%;
+    --input: 240 6% 89%;
+    --ring: 240 10% 4%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 240 14% 3%;
+    --foreground: 40 20% 96%;
+    --card: 240 12% 5.5%;
+    --card-foreground: 40 20% 96%;
+    --popover: 240 12% 6%;
+    --popover-foreground: 40 20% 96%;
+    --primary: 38 56% 72%;
+    --primary-foreground: 240 10% 4%;
+    --secondary: 240 8% 10%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 240 8% 10%;
+    --muted-foreground: 240 5% 60%;
+    --accent: 240 8% 12%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 38%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 7% 13%;
+    --input: 240 7% 14%;
+    --ring: 38 56% 72%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+}
+
+@layer utilities {
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide,
+  .no-scrollbar,
+  .custom-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar,
+  .custom-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Custom scrollbar */
+  .scrollbar-custom::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-custom::-webkit-scrollbar-track {
+    @apply bg-secondary;
+  }
+
+  .scrollbar-custom::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/30 rounded-full;
+  }
+
+  .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+
+  /* Architectural Monochrome Surfaces — Slateduo */
+  .gradient-primary {
+    background: linear-gradient(135deg, #09090B 0%, #18181B 100%);
+  }
+
+  .gradient-brand {
+    background: linear-gradient(135deg, #050708 0%, #1C1E22 100%);
+  }
+
+  .gradient-secondary {
+    background: linear-gradient(135deg, hsl(var(--secondary)) 0%, hsl(var(--accent)) 100%);
+  }
+
+  /* Glass morphism */
+  .glass {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .dark .glass {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Luxury Obsidian & Champagne Silk Landing Surfaces */
+  .luxury-gold-btn {
+    background: linear-gradient(135deg, #F8EAD0 0%, #DFC191 52%, #C39D65 100%);
+    color: #09090B;
+    box-shadow:
+      0 0 28px rgba(212, 180, 131, 0.28),
+      0 8px 20px -6px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .luxury-gold-btn:hover {
+    background: linear-gradient(135deg, #FBF1DD 0%, #E7CDA2 52%, #CCA872 100%);
+    box-shadow:
+      0 0 38px rgba(223, 193, 145, 0.42),
+      0 10px 26px -6px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transform: translateY(-1px);
+  }
+
+  .luxury-glass-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #F5F2EB;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .luxury-glass-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(223, 193, 145, 0.42);
+    color: #FFFFFF;
+  }
+
+  /* Slateduo Luxury Workspace Surfaces (Apple × Linear × Obsidian-Champagne) */
+  .dashboard-canvas {
+    background-color: hsl(var(--background));
+    background-image: radial-gradient(ellipse 65% 40% at 85% -5%, rgba(201, 179, 140, 0.08), transparent 65%);
+  }
+
+  .dark .dashboard-canvas {
+    background-color: #060608;
+    background-image:
+      radial-gradient(ellipse 55% 38% at 88% -8%, rgba(223, 193, 145, 0.10), transparent 68%),
+      radial-gradient(ellipse 40% 30% at 10% 0%, rgba(255, 255, 255, 0.025), transparent 60%);
+  }
+
+  .slateduo-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(9, 9, 11, 0.07);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03), 0 8px 24px -14px rgba(9, 9, 11, 0.07);
+    transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  }
+
+  .slateduo-card:hover {
+    border-color: rgba(9, 9, 11, 0.13);
+    box-shadow: 0 2px 6px rgba(9, 9, 11, 0.04), 0 14px 32px -14px rgba(9, 9, 11, 0.10);
+  }
+
+  .dark .slateduo-card {
+    background: linear-gradient(180deg, rgba(18, 18, 22, 0.92) 0%, rgba(11, 11, 14, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 14px 36px -18px rgba(0, 0, 0, 0.9);
+  }
+
+  .dark .slateduo-card:hover {
+    border-color: rgba(223, 193, 145, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(248, 234, 208, 0.08),
+      0 18px 42px -18px rgba(0, 0, 0, 0.95);
+  }
+
+  .luxury-glass-card {
+    background: linear-gradient(160deg, rgba(24, 22, 20, 0.84) 0%, rgba(10, 10, 12, 0.94) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+      0 26px 60px -22px rgba(0, 0, 0, 0.9),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  }
+
+  .luxury-glass-card:hover {
+    border-color: rgba(223, 193, 145, 0.38);
+    box-shadow:
+      0 28px 65px -20px rgba(0, 0, 0, 0.92),
+      0 0 36px -14px rgba(212, 180, 131, 0.18),
+      inset 0 1px 0 rgba(247, 232, 204, 0.24);
+  }
+
+  .luxury-gold-card {
+    background: linear-gradient(180deg, rgba(42, 34, 24, 0.86) 0%, rgba(14, 13, 12, 0.96) 46%, rgba(28, 22, 15, 0.92) 100%);
+    border: 1px solid rgba(223, 193, 145, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow:
+      0 0 65px -12px rgba(212, 180, 131, 0.34),
+      0 30px 65px -20px rgba(0, 0, 0, 0.95),
+      inset 0 1px 0 rgba(248, 234, 208, 0.55),
+      inset 0 -1px 0 rgba(212, 180, 131, 0.35);
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-full-width {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+.hide-mobile-nav {
+  display: none !important;
+}
+
+@keyframes ios-spinner {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.animate-ios-spinner {
+  animation: ios-spinner 1s linear infinite;
+}
+
+body[data-popup-open="true"] .mobile-bottom-cta {
+  display: none !important;
+}
+
+/* Prevent browser autofill from changing input background colors */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus,
+select:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  transition: background-color 50000s ease-in-out 0s !important;
+  caret-color: #0f172a !important;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+
+  100% {
+    transform: translateX(calc(-100% - 1.5rem));
+  }
+}
+
+@keyframes slideUp {
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+/* ─── Sonner Toast — Slateduo Design System ───────────────────────────────── */
+
+[data-sonner-toaster] {
+  --width: 360px;
+  --offset: 20px;
+  font-family: inherit !important;
+  z-index: 99999 !important;
+}
+
+@media (max-width: 640px) {
+  [data-sonner-toaster] {
+    --width: calc(100vw - 24px) !important;
+    --offset: calc(env(safe-area-inset-top, 0px) + 64px) !important;
+  }
+}
+
+/* Base toast surface */
+[data-sonner-toast] {
+  background: hsl(var(--background)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.03) !important;
+  padding: 12px 14px !important;
+  min-height: 52px !important;
+  max-width: 100% !important;
+  gap: 10px !important;
+  align-items: center !important;
+}
+
+/* Toast title */
+[data-sonner-toast] [data-title] {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  color: hsl(var(--foreground)) !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Toast description */
+[data-sonner-toast] [data-description] {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+  color: hsl(var(--muted-foreground)) !important;
+  margin-top: 2px !important;
+}
+
+/* Toast icon container */
+[data-sonner-toast] [data-icon] {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+  margin-top: 0 !important;
+}
+
+[data-sonner-toast] [data-icon] svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+[data-sonner-toast] [data-close-button] {
+  display: none !important;
+}
+
+/* ─── Variant: Success (Natural Leaf Green) ─────────────────────────────── */
+[data-sonner-toast][data-type="success"] {
+  border-color: hsl(142 71% 29% / 0.3) !important;
+  background: hsl(var(--background)) !important;
+}
+
+[data-sonner-toast][data-type="success"] [data-icon] {
+  color: hsl(142 71% 29%) !important;
+}
+
+[data-sonner-toast][data-type="success"] [data-title] {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* ─── Variant: Error ─────────────────────────────────────────────────────── */
+[data-sonner-toast][data-type="error"] {
+  border-color: hsl(0 84% 60% / 0.25) !important;
+  background: hsl(var(--background)) !important;
+}
+
+[data-sonner-toast][data-type="error"] [data-icon] {
+  color: hsl(0 72% 51%) !important;
+}
+
+[data-sonner-toast][data-type="error"] [data-title] {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* ─── Variant: Warning ───────────────────────────────────────────────────── */
+[data-sonner-toast][data-type="warning"] {
+  border-color: hsl(38 92% 50% / 0.25) !important;
+  background: hsl(var(--background)) !important;
+}
+
+[data-sonner-toast][data-type="warning"] [data-icon] {
+  color: hsl(38 92% 42%) !important;
+}
+
+[data-sonner-toast][data-type="warning"] [data-title] {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* ─── Variant: Info ──────────────────────────────────────────────────────── */
+[data-sonner-toast][data-type="info"] {
+  border-color: hsl(var(--primary) / 0.25) !important;
+  background: hsl(var(--background)) !important;
+}
+
+[data-sonner-toast][data-type="info"] [data-icon] {
+  color: hsl(var(--primary)) !important;
+}
+
+[data-sonner-toast][data-type="info"] [data-title] {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* ─── Variant: Loading ───────────────────────────────────────────────────── */
+[data-sonner-toast][data-type="loading"] {
+  border-color: hsl(var(--border)) !important;
+}
+
+[data-sonner-toast][data-type="loading"] [data-icon] {
+  color: hsl(var(--primary)) !important;
+}
+
+/* Action button inside toast */
+[data-sonner-toast] [data-button] {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 4px 10px !important;
+  border-radius: 5px !important;
+  height: auto !important;
+  background: hsl(var(--foreground)) !important;
+  color: hsl(var(--background)) !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: opacity 0.15s ease !important;
+  margin-top: 6px !important;
+}
+
+[data-sonner-toast] [data-button]:hover {
+  opacity: 0.85 !important;
+}
+
+/* ─── Dark Mode (Obsidian Monochrome) ───────────────────────────────────── */
+.dark [data-sonner-toast] {
+  background: hsl(210 11% 7%) !important;
+  border-color: hsl(210 10% 17%) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark [data-sonner-toast] [data-title] {
+  color: hsl(210 40% 96%) !important;
+}
+
+.dark [data-sonner-toast] [data-description] {
+  color: hsl(215 20% 60%) !important;
+}
+
+.dark [data-sonner-toast] [data-close-button] {
+  color: hsl(215 20% 60%) !important;
+}
+
+.dark [data-sonner-toast] [data-close-button]:hover {
+  background: hsl(217 32% 17%) !important;
+}
+
+.dark [data-sonner-toast][data-type="success"] {
+  border-color: hsl(160 84% 39% / 0.4) !important;
+}
+
+.dark [data-sonner-toast][data-type="error"] {
+  border-color: hsl(0 70% 45% / 0.35) !important;
+}
+
+.dark [data-sonner-toast][data-type="warning"] {
+  border-color: hsl(38 80% 45% / 0.35) !important;
+}
+
+.dark [data-sonner-toast][data-type="info"] {
+  border-color: hsl(var(--primary) / 0.35) !important;
+}
+
+.dark [data-sonner-toast] [data-button] {
+  background: hsl(210 40% 92%) !important;
+  color: hsl(222 47% 9%) !important;
+}
+
+/* ─── Mobile ─────────────────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+  [data-sonner-toaster] {
+    --width: calc(100vw - 32px) !important;
+    left: 16px !important;
+    right: 16px !important;
+    top: 16px !important;
+    transform: none !important;
+  }
+
+  [data-sonner-toast] {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* ─── Slateduo 2026 Silky Shimmer, Progress Rail & Smooth Page Motion ───── */
+@keyframes slateduo-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slateduo-top-progress {
+  0% {
+    transform: translateX(-100%) scaleX(0.3);
+  }
+  50% {
+    transform: translateX(20%) scaleX(0.65);
+  }
+  100% {
+    transform: translateX(120%) scaleX(0.35);
+  }
+}
+
+@keyframes slateduo-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes slateduo-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slateduo-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(9, 9, 11, 0.055);
+}
+
+.dark .slateduo-shimmer {
+  background-color: rgba(255, 255, 255, 0.055);
+}
+
+.slateduo-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.72) 50%,
+    transparent 80%
+  );
+  animation: slateduo-shimmer 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.dark .slateduo-shimmer::after {
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(245, 228, 195, 0.11) 50%,
+    transparent 80%
+  );
+}
+
+.slateduo-top-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+
+.slateduo-top-rail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent 0%, #09090B 45%, #C9A66E 78%, transparent 100%);
+  animation: slateduo-top-progress 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.dark .slateduo-top-rail::after {
+  background: linear-gradient(90deg, transparent 0%, #DFC191 45%, #FFFFFF 75%, transparent 100%);
+}
+
+.slateduo-breathe {
+  animation: slateduo-breathe 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.slateduo-page-enter {
+  animation: slateduo-page-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}

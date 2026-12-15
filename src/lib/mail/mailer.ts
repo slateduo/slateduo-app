@@ -1,0 +1,235 @@
+
+import { getTransporter } from './config'
+import nodemailer from 'nodemailer'
+import { templates } from './templates'
+import { EmailAttachment, SendEmailOptions } from './types'
+import { createAdminClient } from '@/lib/supabase/admin'
+
+export class MailService {
+    private static parseSender(rawFrom?: string): { name: string; email: string } {
+        const value = (rawFrom || process.env.SMTP_FROM || 'Slateduo <info.slateduo@gmail.com>').trim()
+        const match = value.match(/^(?:"?([^"<]+)"?\s*)?<([^>]+)>$/)
+        if (match) {
+            return {
+                name: (match[1] || 'Slateduo').trim(),
+                email: match[2].trim(),
+            }
+        }
+        return { name: 'Slateduo', email: value }
+    }
+
+    private static async sendViaBrevoApi(apiKey: string, options: SendEmailOptions) {
+        const sender = this.parseSender(options.from)
+        const recipients = (Array.isArray(options.to) ? options.to : [options.to])
+            .map((e) => e.trim())
+            .filter(Boolean)
+            .map((email) => ({ email }))
+
+        const payload: Record<string, any> = {
+            sender,
+            to: recipients,
+            subject: options.subject,
+            htmlContent: options.html,
+        }
+
+        if (options.text) {
+            payload.textContent = options.text
+        }
+
+        if (options.attachments && options.attachments.length > 0) {
+            payload.attachment = options.attachments.map((a) => ({
+                name: a.filename,
+                content: Buffer.isBuffer(a.content)
+                    ? a.content.toString('base64')
+                    : Buffer.from(a.content).toString('base64'),
+            }))
+        }
+
+        const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                accept: 'application/json',
+                'content-type': 'application/json',
+                'api-key': apiKey,
+            },
+            body: JSON.stringify(payload),
+        })
+
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) {
+            throw new Error(data?.message || data?.code || `Brevo API error (${res.status})`)
+        }
+
+        return { messageId: data?.messageId || `brevo-${Date.now()}` }
+    }
+
+    private static async send(options: SendEmailOptions, metadata?: any) {
+        const { to, subject, html, text, attachments } = options
+        const brevoApiKey =
+            process.env.BREVO_API_KEY ||
+            (process.env.SMTP_PASS?.startsWith('xkeysib-') ? process.env.SMTP_PASS : undefined)
+
+        try {
+            // Check daily limit
+            await this.checkDailyLimit()
+
+            let messageId: string | undefined
+
+            if (brevoApiKey) {
+                // Use Brevo REST API v3 (works directly with xkeysib- API keys & faster on serverless)
+                const result = await this.sendViaBrevoApi(brevoApiKey, options)
+                messageId = result.messageId
+            } else {
+                const transporter = getTransporter()
+                const info = await transporter.sendMail({
+                    from: options.from || process.env.SMTP_FROM || 'Slateduo <info.slateduo@gmail.com>',
+                    to,
+                    subject,
+                    html,
+                    text,
+                    attachments: attachments?.map(a => ({
+                        filename: a.filename,
+                        content: a.content,
+                        contentType: a.contentType
+                    }))
+                })
+                messageId = info.messageId
+            }
+
+            // Log success
+            await this.logEmail(to, subject, 'sent', undefined, metadata)
+
+            return { success: true, messageId }
+
+        } catch (error: any) {
+            // Log failure
+            await this.logEmail(to, subject, 'failed', error.message, metadata)
+            return { success: false, error: error.message }
+        }
+    }
+
+    private static async logEmail(
+        to: string | string[],
+        template: string,
+        status: 'sent' | 'failed',
+        error?: string,
+        metadata?: any
+    ) {
+        try {
+            const supabase = await createAdminClient()
+            const recipient = Array.isArray(to) ? to.join(', ') : to
+
+            // We purposefully don't await this to avoid blocking, 
+            // but in serverless we might need to await to ensure execution.
+            // For safety in Next.js API routes, we await.
+            await supabase.from('email_logs').insert({
+                recipient,
+                template_id: template, // reusing subject as template identifier mainly
+                status,
+                error,
+                metadata,
+                created_at: new Date().toISOString()
+            })
+        } catch (err) {
+            console.warn('Failed to log email:', err)
+        }
+    }
+
+    private static async checkDailyLimit() {
+        const { DAILY_LIMIT } = await import('./config')
+        const supabase = await createAdminClient()
+
+        const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+
+        const { count, error } = await supabase
+            .from('email_logs')
+            .select('*', { count: 'exact', head: true })
+            .eq('status', 'sent')
+            .gte('created_at', oneDayAgo)
+
+        if (error) {
+            console.error('Failed to check email limit:', error)
+            // Fail open? or fail closed? Let's fail open but log it, unless strict.
+            // For now, if we can't check, we proceed to avoid blocking critical emails on DB error.
+            return
+        }
+
+        if (count !== null && count >= DAILY_LIMIT) {
+            throw new Error(`Daily email limit of ${DAILY_LIMIT} reached. Try again later.`)
+        }
+    }
+
+    static async sendSubscriptionConfirmation(
+        email: string,
+        userName: string,
+        planName: string,
+        endDate: string,
+        pdfBuffer: Buffer
+    ) {
+        const template = templates.subscriptionConfirmation(userName, planName, endDate)
+        return this.send({
+            to: email,
+            ...template,
+            attachments: [{
+                filename: 'Contract_Note.pdf',
+                content: pdfBuffer,
+                contentType: 'application/pdf'
+            }]
+        }, { type: 'subscription_confirmation', planName })
+    }
+
+    static async sendSubscriptionReminder(
+        email: string,
+        userName: string,
+        daysLeft: number,
+        endDate: string
+    ) {
+        const template = templates.subscriptionReminder(userName, daysLeft, endDate)
+        return this.send({
+            to: email,
+            ...template
+        }, { type: 'subscription_reminder', daysLeft, expiryDate: endDate })
+    }
+
+    static async sendOtp(email: string, otp: string) {
+        const template = templates.otpCode(otp)
+        return this.send({
+            to: email,
+            ...template
+        }, { type: 'auth_otp' })
+    }
+
+    static async sendEnquiryAlert(email: string, userName: string, count: number) {
+        const template = templates.enquiryAlert(userName, count)
+        return this.send({
+            to: email,
+            ...template
+        }, { type: 'enquiry_alert', count })
+    }
+
+
+
+    static async sendOrderAlert(email: string, userName: string, count: number) {
+        const template = templates.orderAlert(userName, count)
+        return this.send({
+            to: email,
+            ...template
+        }, { type: 'order_alert', count })
+    }
+
+    static async sendInstantNewOrderResellerAlert(email: string, data: any) {
+        const template = templates.newOrderResellerAlert(data)
+        return this.send({
+            to: email,
+            ...template
+        }, { type: 'instant_reseller_order_alert', orderId: data.orderId })
+    }
+
+    static async sendPasswordReset(email: string, resetLink: string) {
+        const template = templates.passwordReset(resetLink)
+        return this.send({
+            to: email,
+            ...template
+        }, { type: 'password_reset' })
+    }
+}

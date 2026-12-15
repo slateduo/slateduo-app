@@ -1,0 +1,49 @@
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+import jwt from 'jsonwebtoken'
+import KaltridPanelShell from '@/components/kaltrid-panel/kaltrid-panel-shell'
+import { Inter } from 'next/font/google'
+
+const inter = Inter({ subsets: ['latin'], display: 'swap' })
+
+const SESSION_COOKIE_NAME = 'kaltrid-session'
+
+async function validateSession() {
+  const cookieStore = await cookies()
+  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value
+
+  if (!sessionToken) return false
+
+  try {
+    const secret = process.env.KALTRID_SESSION_SECRET || 'dev-kaltrid-secret-change-in-production'
+    const decoded = jwt.verify(sessionToken, secret) as { user: string; iat: number; exp: number }
+    return !!decoded.user
+  } catch {
+    return false
+  }
+}
+
+export default async function KaltridPanelLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const isAuthenticated = await validateSession()
+
+  if (!isAuthenticated) {
+    redirect('/kaltrid-panel/signin')
+  }
+
+  const { createAdminClient } = await import('@/lib/supabase/admin')
+  const supabase = await createAdminClient()
+  const { count: pendingRequestsCount } = await supabase
+    .from('custom_website_requests')
+    .select('*', { count: 'exact', head: true })
+    .eq('status', 'pending')
+
+  return (
+    <div className={`${inter.className} font-inter`} style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
+      <KaltridPanelShell pendingRequestsCount={pendingRequestsCount || 0}>{children}</KaltridPanelShell>
+    </div>
+  )
+}
