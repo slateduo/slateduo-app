@@ -155,11 +155,11 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="flex h-screen overflow-hidden dashboard-canvas font-apple-display">
-      {/* Pass the fetched user data to the Sidebar component */}
-      <Sidebar user={userData} />
+    <RealtimeOrdersProvider>
+      <div className="flex h-screen overflow-hidden dashboard-canvas font-apple-display">
+        {/* Pass the fetched user data to the Sidebar component */}
+        <Sidebar user={userData} />
 
-      <RealtimeOrdersProvider>
         <VerificationProvider
           initialVerified={profile?.email_verified ?? false}
           email={user.email || ''}
@@ -175,9 +175,9 @@ export default async function DashboardLayout({
             </main>
           </div>
         </VerificationProvider>
-      </RealtimeOrdersProvider>
 
-      <MobileNav />
-    </div>
+        <MobileNav />
+      </div>
+    </RealtimeOrdersProvider>
   )
 }

@@ -29,7 +29,7 @@ type ToastOptions = {
 
 function success(message: string, options?: ToastOptions) {
   return sonnerToast.success(message, {
-    duration: DURATION.success,
+    duration: options?.duration ?? DURATION.success,
     id: options?.id ?? toastId(message),
     description: options?.description,
     action: options?.action,

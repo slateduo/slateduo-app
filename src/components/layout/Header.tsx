@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
-import { Search, Bell, Plus, Sun, Moon, WifiOff } from 'lucide-react'
+import { Search, Bell, Plus, Sun, Moon, WifiOff, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -22,6 +22,7 @@ import { RequireVerification } from '../shared/RequireVerification'
 import { usePlanLimits } from '@/hooks/usePlanLimits'
 import { LimitReachedModal } from '../subscription/LimitReachedModal'
 import { ThemeToggleToast } from './ThemeToggleToast'
+import { useRealtimeOrders } from '@/components/providers/RealtimeOrdersProvider'
 
 export default function Header() {
   const router = useRouter()
@@ -29,6 +30,7 @@ export default function Header() {
   const { theme, setTheme } = useTheme()
   const { checkLimit, limitModalProps } = usePlanLimits()
   const { isOnline } = useOfflineQueue() // ✅ Initialize hook globally
+  const { soundEnabled, toggleSound } = useRealtimeOrders()
 
   const sectionLabel = (() => {
     const seg = (pathname || '/dashboard').split('/').filter(Boolean)[0] || 'dashboard'
@@ -105,6 +107,22 @@ export default function Header() {
             </RequireVerification>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {/* Order Alert Sound Toggle */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggleSound}
+          title={soundEnabled ? 'Order alert chime: On (click to mute)' : 'Order alert chime: Muted (click to enable & preview)'}
+          className="h-9 w-9 shrink-0 flex items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.09] bg-white/60 dark:bg-white/[0.03] hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-zinc-600 dark:text-[#DFC191] transition-all active:scale-95"
+        >
+          {soundEnabled ? (
+            <Volume2 className="h-4 w-4" />
+          ) : (
+            <VolumeX className="h-4 w-4 text-zinc-400 dark:text-zinc-500" />
+          )}
+          <span className="sr-only">{soundEnabled ? 'Mute order chime' : 'Enable order chime'}</span>
+        </Button>
 
         {/* Theme Toggle */}
         <Button

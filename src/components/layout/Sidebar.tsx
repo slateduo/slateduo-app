@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Badge } from '@/components/ui/badge'
 import { LogoutButton } from './LogoutButton'
+import { useRealtimeOrders } from '@/components/providers/RealtimeOrdersProvider'
 
 type NavItem = {
   name: string
@@ -86,6 +87,7 @@ export default function Sidebar({ user }: { user: UserData }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
+  const { unreadOrderCount, clearUnreadOrders } = useRealtimeOrders()
 
   const getInitials = (name?: string | null) => {
     if (!name) return 'U'
@@ -117,9 +119,15 @@ export default function Sidebar({ user }: { user: UserData }) {
           variant="outline"
           size="icon"
           onClick={() => setMobileMenuOpen(true)}
-          className="h-9 w-9 rounded-full bg-white/90 dark:bg-[#111115]/90 backdrop-blur-md border-black/[0.08] dark:border-white/[0.10] text-foreground shadow-sm hover:bg-white dark:hover:bg-[#18181D] active:scale-95 transition-all"
+          className="relative h-9 w-9 rounded-full bg-white/90 dark:bg-[#111115]/90 backdrop-blur-md border-black/[0.08] dark:border-white/[0.10] text-foreground shadow-sm hover:bg-white dark:hover:bg-[#18181D] active:scale-95 transition-all"
         >
           <Menu className="h-4 w-4" />
+          {unreadOrderCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DFC191] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 dark:bg-[#DFC191]" />
+            </span>
+          )}
         </Button>
       </div>
 
@@ -175,13 +183,21 @@ export default function Sidebar({ user }: { user: UserData }) {
               {group.items.map((item) => {
                 const isActive = pathname === item.href || pathname?.startsWith(item.href + '/')
                 const isStore = item.name === 'My Store'
+                const isOrders = item.href === '/orders'
                 const badgeText = isStore && user?.storeMode === 'headless' ? 'HEADLESS' : item.badge
+                const showOrderCount = isOrders && unreadOrderCount > 0
+                const orderBadgeLabel = unreadOrderCount > 99 ? '99+' : String(unreadOrderCount)
 
                 return (
                   <Link
                     key={item.name}
                     href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      if (isOrders) {
+                        clearUnreadOrders()
+                      }
+                    }}
                     className={cn(
                       'relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-150 group',
                       isActive
@@ -201,7 +217,16 @@ export default function Sidebar({ user }: { user: UserData }) {
                       )}
                     />
                     <span className="flex-1 tracking-[-0.01em]">{item.name}</span>
-                    {badgeText && (
+                    {showOrderCount && (
+                      <span
+                        aria-label={`${unreadOrderCount} new orders`}
+                        className="relative inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-r from-[#F8EAD0] via-[#DFC191] to-[#C9A66E] text-[#09090B] text-[10px] font-bold tabular-nums leading-none shadow-[0_0_12px_rgba(223,193,145,0.45)] animate-in zoom-in-75 duration-200"
+                      >
+                        <span className="animate-ping absolute inset-0 rounded-full bg-[#DFC191]/50 opacity-60 pointer-events-none" />
+                        <span className="relative">{orderBadgeLabel}</span>
+                      </span>
+                    )}
+                    {!showOrderCount && badgeText && (
                       <span
                         className={cn(
                           'inline-flex items-center gap-1 text-[9px] font-semibold tracking-[0.12em] uppercase px-2 py-0.5 rounded-full leading-none',
