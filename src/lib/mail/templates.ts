@@ -23,9 +23,17 @@ export interface NewOrderEmailData {
   orderNotes?: string | null
 }
 
-// 🌐 Production Hosted Logo URL (Slateduo Brand Mark)
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://slateduo.com'
-const LOGO_URL = `${APP_URL}/icons/icon-512x512.png`
+// 🌐 Production Public Base URL (never emit localhost URLs into emails — Gmail/Outlook cannot fetch localhost)
+function resolvePublicEmailUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_APP_URL || '').trim().replace(/\/+$/, '')
+  if (!raw || raw.includes('localhost') || raw.includes('127.0.0.1') || !raw.startsWith('https://')) {
+    return 'https://slateduo.com'
+  }
+  return raw
+}
+
+const APP_URL = resolvePublicEmailUrl()
+const LOGO_URL = `${APP_URL}/icons/icon-192x192.png`
 
 /**
  * Reusable Monochrome Luxury header for all Slateduo transactional emails
@@ -38,25 +46,25 @@ const BRAND_HEADER = `
 
   <!-- Brand Header -->
   <tr>
-    <td style="padding: 24px 32px; background-color: #ffffff; border-bottom: 1px solid #E4E4E7;">
+    <td style="padding: 20px 24px; background-color: #ffffff; border-bottom: 1px solid #E4E4E7;">
       <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
         <tr>
-          <td style="vertical-align: middle;">
+          <td style="vertical-align: middle; padding-right: 12px;">
             <table role="presentation" border="0" cellpadding="0" cellspacing="0">
               <tr>
-                <td style="vertical-align: middle; padding-right: 14px;">
-                  <img src="${LOGO_URL}" alt="Slateduo" width="44" height="44" style="display: block; border: none; outline: none; text-decoration: none; width: 44px; height: 44px; border-radius: 10px; object-fit: contain;" />
+                <td style="vertical-align: middle; padding-right: 12px; width: 42px;">
+                  <img src="${LOGO_URL}" alt="Slateduo" width="42" height="42" style="display: block; border: 1px solid #27272A; outline: none; text-decoration: none; width: 42px; height: 42px; min-width: 42px; max-width: 42px; border-radius: 10px; background-color: #09090B;" />
                 </td>
-                <td style="vertical-align: middle; border-left: 1px solid #E4E4E7; padding-left: 14px;">
-                  <span style="font-size: 22px; font-weight: 700; color: #09090B; letter-spacing: -0.6px; display: block; line-height: 1.1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;">Slateduo</span>
-                  <span style="font-size: 10px; font-weight: 600; color: #71717A; text-transform: uppercase; letter-spacing: 1.6px; margin-top: 2px; display: block;">Autonomous Business Operations</span>
+                <td style="vertical-align: middle; border-left: 1px solid #E4E4E7; padding-left: 12px;">
+                  <span style="font-size: 20px; font-weight: 700; color: #09090B; letter-spacing: -0.5px; display: block; line-height: 1.1; white-space: nowrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;">Slateduo</span>
+                  <span style="font-size: 9px; font-weight: 600; color: #71717A; text-transform: uppercase; letter-spacing: 1.4px; margin-top: 3px; display: block; line-height: 1.2;">Run as a Duo</span>
                 </td>
               </tr>
             </table>
           </td>
           <td style="text-align: right; vertical-align: middle;">
-            <span style="display: inline-block; background-color: #F7F7F8; border: 1px solid #E4E4E7; color: #09090B; font-size: 10px; font-weight: 600; padding: 5px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px;">
-              Official Notification
+            <span style="display: inline-block; background-color: #F7F7F8; border: 1px solid #E4E4E7; color: #09090B; font-size: 9px; font-weight: 600; padding: 5px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; white-space: nowrap;">
+              Official Notice
             </span>
           </td>
         </tr>
@@ -260,8 +268,8 @@ export const templates = {
             <td style="padding: 28px 32px; border-bottom: 1px solid #E4E4E7;">
               <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td style="vertical-align: middle; padding-right: 10px;">
-                    <img src="${LOGO_URL}" alt="Slateduo" width="36" height="36" style="display: block; border: none; width: 36px; height: 36px; border-radius: 8px; object-fit: contain;" />
+                  <td style="vertical-align: middle; padding-right: 10px; width: 36px;">
+                    <img src="${LOGO_URL}" alt="Slateduo" width="36" height="36" style="display: block; border: 1px solid #27272A; width: 36px; height: 36px; min-width: 36px; max-width: 36px; border-radius: 8px; background-color: #09090B;" />
                   </td>
                   <td style="vertical-align: middle;">
                     <span style="font-size: 19px; font-weight: 700; color: #09090B; letter-spacing: -0.4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Slateduo</span>
@@ -483,8 +491,8 @@ export const templates = {
             <td style="padding: 28px 32px; border-bottom: 1px solid #E4E4E7;">
               <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td style="vertical-align: middle; padding-right: 10px;">
-                    <img src="${LOGO_URL}" alt="Slateduo" width="36" height="36" style="display: block; border: none; width: 36px; height: 36px; border-radius: 8px; object-fit: contain;" />
+                  <td style="vertical-align: middle; padding-right: 10px; width: 36px;">
+                    <img src="${LOGO_URL}" alt="Slateduo" width="36" height="36" style="display: block; border: 1px solid #27272A; width: 36px; height: 36px; min-width: 36px; max-width: 36px; border-radius: 8px; background-color: #09090B;" />
                   </td>
                   <td style="vertical-align: middle;">
                     <span style="font-size: 19px; font-weight: 700; color: #09090B; letter-spacing: -0.4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Slateduo</span>
