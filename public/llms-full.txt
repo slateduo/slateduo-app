@@ -1,0 +1,77 @@
+# Slateduo — Complete Factual SaaS Specification
+
+Canonical URL: https://www.slateduo.com/
+Parent Engineering Brand: Kaltrid Technologies
+Contact Email: info.slateduo@gmail.com
+Support Phone: +91 7736767759
+
+## 1. Product Summary
+Slateduo is a multi-tenant SaaS commerce and business operations platform built for independent online sellers, D2C brands, boutiques, Instagram/WhatsApp merchants, and growing retail teams. Its operating principle is: "You bring the customers. Slateduo runs the business."
+
+Instead of forcing merchants to stitch together separate store builders, spreadsheets, WhatsApp chat logs, manual courier portals, and third-party analytics, Slateduo unifies storefront presentation, real-time order management, per-order cost-vs-selling-price net profit tracking, customer CRM, enquiry pipelines, direct payment gateway verification, courier dispatch, and headless commerce APIs inside a single connected workspace.
+
+## 2. Verified Leadership
+- **Muhammed Siyad — Chief Executive Officer (CEO):** Leads product direction, merchant experience, commercial strategy, and growth across Kerala, India, the GCC, and international markets.
+- **Muhammed Rashid — Chief Technology Officer (CTO):** Leads SaaS system architecture, Next.js & Edge Middleware engineering, PostgreSQL Row-Level Security (RLS), custom-domain SSL automation, and AI/automation infrastructure.
+
+## 3. Core Capabilities & Technical Architecture
+1. **Branded Storefronts & Automated Custom Domains** (`https://www.slateduo.com/features/branded-storefronts`)
+   - Instant subdomain (`shopslug.slateduo.com`) or path storefront (`/store/shopslug`) on signup.
+   - Automated custom-domain attachment (`brand.com`, `www.brand.com`, or subdomains like `shop.brand.com`) with automatic HTTPS/SSL provisioning, companion `www` 308 redirection, and live DNS configuration verification.
+   - Edge Middleware resolves incoming hostnames to tenant storefronts without exposing internal paths.
+2. **Real-Time Order Operations & Net Profit Ledger** (`https://www.slateduo.com/features/order-operations`)
+   - Real-time order arrival over Supabase Realtime WebSockets with visibility-aware fallback synchronization.
+   - Instant browser audio chime (Web Audio API harmonic alert) and live unread order counter badge on the navigation desk that clears when inspected.
+   - Automatic per-order net profit computation (selling price minus wholesale/cost price) alongside live revenue and pending counts.
+3. **WhatsApp Smart Paste & Customer CRM** (`https://www.slateduo.com/features/whatsapp-smart-paste`)
+   - Structured extraction of customer names, phone numbers, and shipping addresses pasted directly from WhatsApp or Instagram DMs.
+   - Unified customer database linking repeat buyers, order history, enquiries, and branded invoice generation.
+4. **Direct Merchant Payments — 0% Platform Commission** (`https://www.slateduo.com/features/payments-and-razorpay`)
+   - Merchants connect their own Razorpay keys or direct UPI details and Cash on Delivery (COD) rules.
+   - Server-side order creation and HMAC-SHA256 cryptographic signature verification confirm paid orders automatically.
+   - Settlement flows directly from the payment gateway to the merchant's own bank account; Slateduo charges 0% per-order commission and never pools merchant customer funds.
+5. **One-Click Shiprocket Dispatch** (`https://www.slateduo.com/features/shiprocket-dispatch`)
+   - Direct merchant Shiprocket credential encryption (AES-256-GCM), courier booking, label creation, and WhatsApp tracking notifications.
+6. **Headless Commerce API** (`https://www.slateduo.com/features/headless-commerce-api`)
+   - Scoped API key authentication enabling custom Next.js, React, mobile, or external storefronts to consume live Slateduo catalog, stock, and checkout endpoints while operating orders inside Slateduo.
+
+## 4. Pricing Structure (INR — 0% Order Commission Across All Tiers)
+- **Slateduo Starter — ₹0 / forever:** 25 orders/month, 20 products, 30 CRM enquiries, 2 images/product, instant storefront, automated invoices, real-time analytics.
+- **Slateduo Booster — ₹299 / month:** 50 orders/month, 30 products & variants, 100 customers, 100 CRM enquiries, 3 images/product.
+- **Slateduo Growth Pro — ₹699 / month:** Unlimited orders & products, own custom domain + free SSL, own Razorpay & direct UPI, 1-click Shiprocket dispatch, 5 images/product, priority support.
+- **Slateduo Autopilot AI — ₹1,999 / month:** Everything in Growth Pro plus 24/7 WhatsApp AI sales workflows, live stock & variant automation, Headless Commerce API access, 10 images/product, priority support.
+
+## 5. Infrastructure & Security Architecture
+- **Application Layer:** Next.js App Router, TypeScript, Tailwind CSS, React Query, Edge Middleware.
+- **Database & Auth:** Supabase PostgreSQL with strict Row-Level Security (RLS) and column-level anonymous storefront grants that shield sensitive merchant credentials and wholesale costs from public queries.
+- **Media Delivery:** Cloudinary CDN with automatic format and quality optimization.
+- **Transactional Email:** Brevo REST API v3 with branded transactional notifications.
+
+## 6. Geographies Served
+Slateduo is a global cloud SaaS platform headquartered in Kerala, India, with dedicated operational workflows and regional guidance for merchants in:
+- Kottakkal (`https://www.slateduo.com/locations/kottakkal`)
+- Calicut / Kozhikode (`https://www.slateduo.com/locations/calicut`)
+- Kerala (`https://www.slateduo.com/locations/kerala`)
+- United Arab Emirates — Dubai & Abu Dhabi (`https://www.slateduo.com/locations/uae`)
+- Saudi Arabia — Riyadh & Jeddah (`https://www.slateduo.com/locations/saudi-arabia`)
+- Qatar — Doha (`https://www.slateduo.com/locations/qatar`)
+- Kuwait (`https://www.slateduo.com/locations/kuwait`)
+- Oman — Muscat (`https://www.slateduo.com/locations/oman`)
+- Bahrain — Manama (`https://www.slateduo.com/locations/bahrain`)
+- Full GCC (`https://www.slateduo.com/locations/gcc`)
+- United States (`https://www.slateduo.com/locations/usa`)
+
+## 7. Authoritative Public Routes
+- https://www.slateduo.com/
+- https://www.slateduo.com/features
+- https://www.slateduo.com/pricing
+- https://www.slateduo.com/compare
+- https://www.slateduo.com/integrations
+- https://www.slateduo.com/insights
+- https://www.slateduo.com/tools/commerce-friction-calculator
+- https://www.slateduo.com/locations
+- https://www.slateduo.com/changelog
+- https://www.slateduo.com/about
+- https://www.slateduo.com/contact
+- https://www.slateduo.com/privacy-policy
+- https://www.slateduo.com/terms-and-conditions

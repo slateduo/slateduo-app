@@ -27,8 +27,9 @@ export interface NewOrderEmailData {
 function resolvePublicEmailUrl(): string {
   const raw = (process.env.NEXT_PUBLIC_APP_URL || '').trim().replace(/\/+$/, '')
   if (!raw || raw.includes('localhost') || raw.includes('127.0.0.1') || !raw.startsWith('https://')) {
-    return 'https://slateduo.com'
+    return 'https://www.slateduo.com'
   }
+  if (raw === 'https://slateduo.com') return 'https://www.slateduo.com'
   return raw
 }
 

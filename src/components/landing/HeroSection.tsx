@@ -62,7 +62,7 @@ export default function HeroSection() {
               BUSINESS OPERATING SYSTEM
             </p>
 
-            <h1 className="font-apple-display text-[36px] sm:text-[42px] md:text-5xl font-semibold leading-[1.06] tracking-[-0.035em] text-[#F5F5F7]">
+            <h1 className="font-apple-display text-[34px] sm:text-[42px] md:text-5xl font-semibold leading-[1.08] tracking-[-0.025em] text-[#F5F5F7]">
               You bring the customers.
               <span className="block mt-1.5 bg-gradient-to-r from-white via-[#F5E4C3] to-[#C9B38C] bg-clip-text text-transparent">
                 Slateduo runs the business.
@@ -278,7 +278,7 @@ export default function HeroSection() {
                 BUSINESS OPERATING SYSTEM
               </p>
 
-              <h1 className="font-apple-display text-[48px] xl:text-[58px] font-semibold tracking-[-0.038em] text-[#F5F5F7] leading-[1.05]">
+              <h1 className="font-apple-display text-[46px] xl:text-[56px] font-semibold tracking-[-0.025em] text-[#F5F5F7] leading-[1.08]">
                 You bring the customers.
                 <span className="block mt-1.5 bg-gradient-to-r from-white via-[#F5E4C3] to-[#C9B38C] bg-clip-text text-transparent">
                   Slateduo runs the business.
@@ -326,27 +326,15 @@ export default function HeroSection() {
                 </button>
               </div>
 
-              <div className="pt-4 flex items-center justify-start gap-6">
-                <div className="flex items-center gap-3">
-                  <div className="flex -space-x-2.5">
-                    {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className="w-9 h-9 rounded-full border-2 border-[#060608] ring-1 ring-[#DFC191]/35 overflow-hidden transition-transform hover:scale-110 hover:z-10">
-                        <img src={`https://i.pravatar.cc/100?img=${i + 10}`} alt="Business Owner" className="w-full h-full object-cover" />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="text-left">
-                    <div className="flex items-center gap-0.5">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 text-[#DFC191] fill-[#DFC191]" />
-                      ))}
-                    </div>
-                    <p className="text-xs text-[#9A968E] mt-0.5">
-                      <span className="font-semibold text-[#F5F2EB]">12,000+</span> online brands &amp; sellers
-                    </p>
-                  </div>
+              <div className="pt-4 flex flex-wrap items-center justify-start gap-3">
+                <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/[0.03] border border-white/[0.10]">
+                  <CheckCircle className="w-3.5 h-3.5 text-[#DFC191]" />
+                  <span className="text-xs font-medium text-[#D8D4CC]">0% Order Commission</span>
                 </div>
-                <div className="h-8 w-px bg-white/[0.12]" />
+                <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/[0.03] border border-white/[0.10]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#DFC191]" />
+                  <span className="text-xs font-medium text-[#D8D4CC]">Own Domain + Auto SSL</span>
+                </div>
                 <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/[0.03] border border-white/[0.10]">
                   <CheckCircle className="w-3.5 h-3.5 text-[#DFC191]" />
                   <span className="text-xs font-medium text-[#D8D4CC]">No credit card required</span>

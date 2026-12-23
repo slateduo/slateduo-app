@@ -188,9 +188,9 @@ export default function SignupForm() {
                 ))}
               </div>
 
-              {/* Stats */}
+              {/* Verifiable Product Specs */}
               <div className="flex items-center gap-6">
-                {[['50+', 'Sellers joined'], ['₹2L+', 'Orders managed'], ['4.8', 'User rating']].map(([val, label], i) => (
+                {[['0%', 'Order commission'], ['2 min', 'Store setup'], ['100%', 'Direct payout']].map(([val, label], i) => (
                   <div key={i}>
                     <div className="text-xl font-semibold text-[#09090B]">{val}</div>
                     <div className="text-xs text-[#71717A]">{label}</div>
@@ -198,16 +198,16 @@ export default function SignupForm() {
                 ))}
               </div>
 
-              {/* Testimonial */}
-              <div className="bg-white rounded-xl border border-[#E4E4E7] p-4">
-                <div className="flex items-center gap-1 mb-2">
-                  {[1, 2, 3, 4, 5].map(i => <Star key={i} className="w-3.5 h-3.5 fill-[#09090B] text-[#09090B]" />)}
-                </div>
-                <p className="text-[#09090B] text-xs leading-relaxed">
-                  &ldquo;Was tracking orders in Excel sheets. Now everything is in one place. Super easy to use and saves me hours every week!&rdquo;
+              {/* Architectural Assurance Card */}
+              <div className="bg-white rounded-xl border border-[#E4E4E7] p-4 space-y-1.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#71717A]">
+                  Direct Merchant Architecture
                 </p>
-                <p className="text-xs text-[#52525B] mt-2">
-                  <span className="font-semibold text-[#09090B]">Arjun Nair</span> · Apparel Founder, Kochi
+                <p className="text-[#09090B] text-xs leading-relaxed">
+                  Connect your own domain, plug in your own Razorpay or UPI, and keep every customer record isolated in your private workspace.
+                </p>
+                <p className="text-[11px] text-[#52525B] pt-1">
+                  Engineered by <span className="font-semibold text-[#09090B]">Kaltrid Technologies</span>
                 </p>
               </div>
             </div>

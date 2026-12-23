@@ -521,19 +521,21 @@ export default function FeaturesSection() {
 
         </div>
 
-        {/* Footer Trust Banner */}
-        <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-3 text-[#9E9A92] text-xs sm:text-sm font-medium">
-          <span>Trusted by 10,000+ online sellers, D2C brands &amp; boutiques</span>
-
-          <div className="flex items-center -space-x-2 overflow-hidden">
-            <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#060608] object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80" alt="Slateduo Seller" />
-            <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#060608] object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&auto=format&fit=crop&q=80" alt="Slateduo Seller" />
-            <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#060608] object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&auto=format&fit=crop&q=80" alt="Slateduo Seller" />
-            <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#060608] object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&auto=format&fit=crop&q=80" alt="Slateduo Seller" />
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#DFC191] text-[#09090B] font-bold text-[8px] ring-2 ring-[#060608]">
-              10K+
+        {/* Footer Architectural Trust Strip */}
+        <div className="mt-14 flex flex-wrap items-center justify-center gap-3 text-[#9E9A92] text-xs font-medium">
+          {[
+            '0% Platform Order Commission',
+            'Direct Razorpay & UPI Settlement',
+            'Automated Custom Domain SSL',
+            'PostgreSQL Row-Level Isolation',
+          ].map((pill) => (
+            <span
+              key={pill}
+              className="px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.09] text-[#D8D4CC]"
+            >
+              {pill}
             </span>
-          </div>
+          ))}
         </div>
 
       </div>

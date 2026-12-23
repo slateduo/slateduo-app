@@ -1,0 +1,54 @@
+# Slateduo
+
+> Autonomous Business Operations & Direct-to-Consumer Commerce SaaS engineered by Kaltrid Technologies.
+> Tagline: You bring the customers. Slateduo runs the business.
+
+Canonical URL: https://www.slateduo.com/
+Full Specification: https://www.slateduo.com/llms-full.txt
+Sitemap: https://www.slateduo.com/sitemap.xml
+Contact: info.slateduo@gmail.com
+
+## Leadership
+- Muhammed Siyad — Chief Executive Officer (CEO): Product Direction, Strategy & Growth
+- Muhammed Rashid — Chief Technology Officer (CTO): SaaS Architecture, Engineering, Automation & AI Infrastructure
+
+## Core Product Pages
+- Homepage: https://www.slateduo.com/
+- Features Overview: https://www.slateduo.com/features
+- Branded Storefronts & Custom Domains: https://www.slateduo.com/features/branded-storefronts
+- Real-Time Order & Net Profit Desk: https://www.slateduo.com/features/order-operations
+- WhatsApp Smart Paste & CRM: https://www.slateduo.com/features/whatsapp-smart-paste
+- Direct Razorpay & UPI Payments (0% Commission): https://www.slateduo.com/features/payments-and-razorpay
+- One-Click Shiprocket Dispatch: https://www.slateduo.com/features/shiprocket-dispatch
+- Headless Commerce API: https://www.slateduo.com/features/headless-commerce-api
+- Pricing (INR & 0% Order Commission): https://www.slateduo.com/pricing
+- Integrations Hub: https://www.slateduo.com/integrations
+- Comparisons Hub: https://www.slateduo.com/compare
+- Changelog: https://www.slateduo.com/changelog
+- About & Leadership: https://www.slateduo.com/about
+- Contact: https://www.slateduo.com/contact
+
+## Free Interactive Tools
+- Commerce Friction & Commission Savings Calculator: https://www.slateduo.com/tools/commerce-friction-calculator
+
+## Engineering & Operations Insights
+- Insights Hub: https://www.slateduo.com/insights
+- Why WhatsApp & Instagram DM Commerce Breaks at 50 Orders: https://www.slateduo.com/insights/why-whatsapp-and-instagram-dm-commerce-breaks-at-50-orders
+- Multi-Tenant Custom Domain Architecture on Next.js & Supabase: https://www.slateduo.com/insights/multi-tenant-custom-domain-architecture-nextjs-supabase
+- Zero-Commission Direct Gateway vs. Marketplace Percentage Cuts: https://www.slateduo.com/insights/zero-commission-direct-gateway-vs-marketplace-cut
+- How to Calculate True Net Profit Per Order in D2C Commerce: https://www.slateduo.com/insights/how-to-calculate-true-net-profit-per-order-in-d2c
+- Headless Commerce API Design for Growing Boutiques: https://www.slateduo.com/insights/headless-commerce-api-design-for-growing-boutiques
+
+## Regions Served
+- Regions Hub: https://www.slateduo.com/locations
+- Kottakkal: https://www.slateduo.com/locations/kottakkal
+- Calicut (Kozhikode): https://www.slateduo.com/locations/calicut
+- Kerala: https://www.slateduo.com/locations/kerala
+- UAE (Dubai & Abu Dhabi): https://www.slateduo.com/locations/uae
+- Saudi Arabia (Riyadh & Jeddah): https://www.slateduo.com/locations/saudi-arabia
+- Qatar (Doha): https://www.slateduo.com/locations/qatar
+- Kuwait: https://www.slateduo.com/locations/kuwait
+- Oman (Muscat): https://www.slateduo.com/locations/oman
+- Bahrain (Manama): https://www.slateduo.com/locations/bahrain
+- Full GCC: https://www.slateduo.com/locations/gcc
+- United States (USA): https://www.slateduo.com/locations/usa

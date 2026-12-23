@@ -1,20 +1,23 @@
+import { site } from '@/lib/site'
+
 export type SiteConfig = typeof siteConfig
 
 export const siteConfig = {
-  name: "Slateduo",
-  description:
-    "You bring the customers. Slateduo runs the business. The autonomous business operations platform for online sellers, D2C brands, boutiques, and growing businesses.",
-  url: "https://slateduo.com",
+  name: site.name,
+  description: site.description,
+  url: site.url,
   mainNav: [
-    {
-      title: "Home",
-      href: "/",
-    },
+    { title: 'Features', href: '/features' },
+    { title: 'Pricing', href: '/pricing' },
+    { title: 'Insights', href: '/insights' },
+    { title: 'Tools', href: '/tools' },
+    { title: 'About', href: '/about' },
+    { title: 'Contact', href: '/contact' },
   ],
   links: {
-    website: "https://slateduo.com",
-    app: "https://slateduo.com",
-    docs: "https://slateduo.com/features",
-    support: "mailto:info.slateduo@gmail.com",
+    website: site.url,
+    app: site.url,
+    docs: `${site.url}/features`,
+    support: `mailto:${site.email}`,
   },
 }
