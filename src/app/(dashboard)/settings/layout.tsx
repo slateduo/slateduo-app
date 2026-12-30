@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Globe,
   Truck,
+  Bot,
 } from "lucide-react"
 import Link from 'next/link'
 import { usePathname } from "next/navigation"
@@ -35,6 +36,11 @@ const settingsNavItems = [
     title: "Domain",
     href: "/settings/domain",
     icon: Globe,
+  },
+  {
+    title: "WhatsApp AI",
+    href: "/settings/whatsapp-ai",
+    icon: Bot,
   },
   {
     title: "Wallet",

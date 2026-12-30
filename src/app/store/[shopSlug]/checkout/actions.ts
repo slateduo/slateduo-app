@@ -30,9 +30,15 @@ export async function getCheckoutStoreConfig(shopSlug: string) {
     (subData?.status === 'active' && !!subPlanName && subPlanName !== 'free') ||
     profilePlan !== 'free'
 
-  // Strip razorpayKeySecret before returning shop_theme to public browser checkout
+  // Strip sensitive merchant credentials before returning shop_theme to public browser checkout
   const rawTheme = (data.shop_theme || {}) as Record<string, any>
-  const { razorpayKeySecret: _secret, ...safeTheme } = rawTheme
+  const {
+    razorpayKeySecret: _secret,
+    whatsappAccessTokenEncrypted: _waToken,
+    whatsappPhoneNumberId: _waPhoneId,
+    whatsappAiInstructions: _waInstr,
+    ...safeTheme
+  } = rawTheme
 
   return {
     store: {

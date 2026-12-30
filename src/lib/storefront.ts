@@ -20,7 +20,13 @@ export const getStoreProfile = cache(async (shopSlug: string): Promise<Profile |
   // Strip sensitive credentials before passing storefront profile to public client components
   const sanitized = { ...profile } as any
   if (sanitized.shop_theme && typeof sanitized.shop_theme === 'object') {
-    const { razorpayKeySecret: _secret, ...safeTheme } = sanitized.shop_theme
+    const {
+      razorpayKeySecret: _secret,
+      whatsappAccessTokenEncrypted: _waToken,
+      whatsappPhoneNumberId: _waPhoneId,
+      whatsappAiInstructions: _waInstr,
+      ...safeTheme
+    } = sanitized.shop_theme
     sanitized.shop_theme = safeTheme
   }
   delete sanitized.api_key_hash
