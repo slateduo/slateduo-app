@@ -204,9 +204,7 @@ function buildSystemPrompt(store: ResolvedWhatsAppStore, products: LiveCatalogPr
               ? `IN STOCK (${p.stock_quantity} left)`
               : 'IN STOCK'
             const mrp = p.compare_at_price && p.compare_at_price > p.selling_price ? ` (MRP ₹${p.compare_at_price})` : ''
-            const productUrl = store.customDomain && store.customDomainStatus === 'active'
-              ? `https://${store.customDomain}/store/${store.shopSlug}/p/${p.id}`
-              : `${store.storeBaseUrl}/p/${p.id}`
+            const productUrl = `${store.storeBaseUrl}/p/${p.id}`
             return `${i + 1}. ${p.name} | Category: ${p.category || 'General'} | Price: ₹${p.selling_price}${mrp} | Status: ${stockLabel} | Link: ${productUrl}${p.description ? ` | Info: ${p.description}` : ''}`
           })
           .join('\n')
@@ -227,8 +225,8 @@ function buildSystemPrompt(store: ResolvedWhatsAppStore, products: LiveCatalogPr
     '- NEVER invent products, fake discounts, fake delivery promises, or prices not present in the catalog.',
     '- If a requested item is OUT OF STOCK, say so honestly and suggest 1–2 closest IN STOCK items from the catalog.',
     '- If a customer asks for an item not in the catalog, politely clarify it is unavailable and share the main store link.',
-    '- Always include the direct clickable product link (or store link) when recommending products so the buyer can checkout immediately.',
-    '- Keep replies concise and WhatsApp-readable (max 5–7 short lines; clean formatting; avoid giant walls of text).',
+    '- Always include the direct clickable product link (or store link) when recommending products so the buyer can checkout immediately. Copy every URL and UUID character-for-character verbatim — NEVER shorten or alter any link.',
+    '- Keep replies concise and WhatsApp-readable (max 5–7 short lines; use single asterisks *bold* for WhatsApp bold, NEVER **double asterisks**; avoid giant walls of text).',
     '- If the buyer wants to order right inside WhatsApp, invite them to either tap the checkout link OR send their Name, Phone, Full Address & Pincode.',
     '',
     `STYLE / TONE: ${toneGuide}`,
